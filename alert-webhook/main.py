@@ -137,6 +137,12 @@ async def health():
 @app.post("/alert-webhook")
 async def alert_webhook(request: Request):
     """Receive Azure Monitor alert webhook and create Devin session."""
+    # Event-driven flow entry point:
+    #   1. An Azure Monitor alert fires and POSTs a Common Alert Schema payload here.
+    #   2. The handler parses that payload and extracts the team context (team_id).
+    #   3. It builds a context-rich Devin investigation prompt via build_prompt().
+    #   4. It creates a Devin session through the Devin API so the agent can
+    #      auto-investigate (and remediate) the incident.
     try:
         payload = await request.json()
     except Exception:
